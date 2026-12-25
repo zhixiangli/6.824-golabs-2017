@@ -81,7 +81,11 @@ Modern Go defaults to module mode, so pass `GO111MODULE=off` with `GOPATH` set t
 
 ```bash
 GO111MODULE=off GOPATH="$PWD" go test -v labrpc
-# Run a specific lab package (for example Raft):
+# Lab 1 (mapreduce) also needs -vet=off because untouched src/mapreduce/master_rpc.go
+# trips go test's default printf vet check:
+GO111MODULE=off GOPATH="$PWD" go test -vet=off mapreduce
+GO111MODULE=off GOFLAGS=-vet=off bash src/main/test-mr.sh
+# Run another lab package (for example Raft):
 GO111MODULE=off GOPATH="$PWD" go test -race raft
 ```
 
@@ -172,6 +176,8 @@ Run failing tests in your own lab checkout with the race detector enabled and a 
 ```bash
 go test -race -run TestFigure8Unreliable2C -timeout 120s
 ```
+
+Inside this repository's `src/raft` directory, run it with `GO111MODULE=off GOPATH="$(cd ../.. && pwd)"` prefixed (matching [Running the 2017 Starter Labs](#running-the-2017-starter-labs)).
 
 When debugging deadlocks or livelocks, avoid holding a mutex while making RPC calls or blocking on sends to `applyCh`, keep lock acquisition order consistent between the KV layer and Raft, and make sure background goroutines check `killed()` and exit promptly without racing on shared fields.
 
