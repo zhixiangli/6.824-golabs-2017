@@ -1,0 +1,16 @@
+6.824-golabs-2017
+Copyright 2026 The 6.824-golabs-2017 Authors
+
+This repository is licensed under the Apache License, Version 2.0 (see the
+root LICENSE file). That license applies strictly to post-pivot original files
+in this repository authored by The 6.824-golabs-2017 Authors (and subsequent original
+contributions submitted under the Apache License, Version 2.0), beginning with
+the solution-free study hub pivot commit.
+
+Prior git history in this repository (commits preceding the pivot commit,
+including initial commit f271582) retains unmodified MIT 6.824 Spring 2017
+starter courseware (including Makefiles, lab skeletons, test harnesses, and
+public-domain Project Gutenberg sample texts under src/main/pg-*.txt). That
+earlier material is not owned or relicensed by The 6.824-golabs-2017 Authors and remains subject
+to the rights and terms of its original authors (MIT 6.824 / 6.5840 course
+staff and Project Gutenberg, respectively).
