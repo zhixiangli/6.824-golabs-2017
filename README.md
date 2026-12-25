@@ -78,15 +78,6 @@ Planned follow-ups that are **not** implemented yet:
 - `cmd/stresstest`: parallel Go test runner that executes `go test -race` across multiple workers and saves failing logs.
 - `docs/`: dedicated Raft invariant checklists, debugging guides, and paper notes.
 
-## Comparison with Related Resources
-
-| Resource | License / Terms | Format / Language | Dependencies | Key Capability | Maintenance |
-| --- | --- | --- | --- | --- | --- |
-| `zhixiangli/6.824-golabs-2017` (this repo) | `Apache-2.0` (post-pivot files; see [NOTICE](NOTICE)) | Markdown, Go module (`1.24+`) | Go toolchain (stdlib only) | 6.824-to-6.5840 roadmap, curated paper index, failure-mode FAQ (debugging CLIs planned) | Active study hub (docs and module scaffold today) |
-| [Official MIT 6.5840 site](https://pdos.csail.mit.edu/6.824/index.html) | Courseware (no public lab solutions) | HTML, PDFs, Go starter code | Go toolchain | Authoritative lectures, schedule, paper PDFs/FAQs, lab specs, and starter tests | Updated by MIT staff each term (Spring 2026 live) |
-| [Students' Guide to Raft](https://thesquareplanet.com/blog/students-guide-to-raft/) (Jon Gjengset) | Blog post (no explicit OSS license listed) | Long-form HTML article | None | Practical walkthrough of Raft Figure 2 pitfalls, locking, and implementation traps | Published Mar 2016; public git revision history |
-| [TLA+ Raft spec](https://github.com/ongardie/raft.tla) (`ongardie/raft.tla`) | `CC BY 4.0` (per repo README) | TLA+ specification | TLA+ Toolbox / TLC (to run model checks) | Formal executable Raft specification written by Diego Ongaro | Occasional updates (last pushed Feb 2025) |
-
 ## When NOT to Use
 
 - **You want lab solutions or MIT starter code.** Both are intentionally omitted to respect MIT's collaboration policy. Fetch official starter code from the `6.5840` lab pages.
