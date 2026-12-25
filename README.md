@@ -5,7 +5,7 @@
 [![Go 1.24+](https://img.shields.io/badge/go-1.24%2B-00ADD8.svg)](go.mod)
 [![Solution-Free](https://img.shields.io/badge/policy-solution--free-brightgreen.svg)](#academic-integrity)
 
-`6.824-golabs-2017` is an Apache-2.0 Go distributed systems study hub that maps the classic MIT 6.824 Spring 2017 labs to the current MIT 6.5840 curriculum, indexes core course papers, and documents common Raft, KVRaft, and ShardKV failure modes without hosting lab solutions.
+`6.824-golabs-2017` is an Apache-2.0 Go distributed systems study hub that maps the classic MIT 6.824 Spring 2017 labs to the current MIT 6.5840 curriculum, indexes core course papers, provides original invariant and debugging guides, and ships a streaming `cmd/raftlog` CLI pretty-printer without hosting lab solutions.
 
 ## Academic Integrity
 
@@ -31,6 +31,15 @@ Current **6.5840** uses a **5-lab layout** rather than Spring 2017's 4-lab layou
 | Lab 2: Raft (2A, 2B, 2C: election, log, persistence) | Lab 3: Raft (3A: leader election, 3B: log, 3C: persistence, 3D: log compaction) | Leader election, log replication, Figure 2 and Figure 8 safety rules, persistent state, snapshots |
 | Lab 3: KV Raft (3A: without log compaction, 3B: with log compaction) | Lab 4: Fault-tolerant Key/Value Service (4A: RSM, 4B: KV without snapshots, 4C: KV with snapshots) | Replicated state machine wrapper, linearizable client RPCs, duplicate handling, snapshot compaction |
 | Lab 4: Sharded KV (4A: Shard Master, 4B: Sharded KV Server) | Lab 5: Sharded Key/Value Service (5A: moving shards, 5B: failed controller, 5C: concurrent configuration changes, 5D: extend solution) | Replicated configuration controller, shard migration between replica groups, concurrent reconfiguration, shard garbage collection |
+
+## Study Guides
+
+Original, solution-free guides (no lab code or MIT starter snippets):
+
+- [Raft Invariants Checklist](docs/raft-invariants.md) — figure-by-figure checklist covering elections, Figure 2 replication rules, the Figure 8 commit rule, persistence, log compaction, and `applyCh` concurrency.
+- [Debugging Checklist](docs/debugging-checklist.md) — triage matrix from common test failures to root causes, plus tips for `-race` reports, deadlock stack dumps, and `cmd/raftlog`.
+- [Core Paper Reading Notes](docs/paper-notes.md) — concise problem, mechanism, trade-off, and lab-connection notes for the 13 indexed course papers.
+- [Lab Architecture Notes](docs/lab-architecture-notes.md) — high-level component boundaries, data flows, state ownership, and concurrency models across Labs 1–5 (`6.5840` and `6.824`).
 
 ## Curated Paper Reading List
 
@@ -59,30 +68,58 @@ Official PDFs and course reading FAQs for the current offering are linked from t
 ```bash
 git clone https://github.com/zhixiangli/6.824-golabs-2017.git
 cd 6.824-golabs-2017
-go vet ./... && go test -race ./...
+go vet ./... && go test -race ./... && go build ./...
 ```
 
-Because the repository currently contains only `go.mod`, a package-doc placeholder ([doc.go](doc.go)) so the module matches a Go package, and documentation (no runnable commands or test files yet), `go vet` prints nothing, `go test -race` prints:
+The root package ([doc.go](doc.go)) is a package-doc placeholder (`[no test files]`), and `cmd/raftlog` runs the CLI unit tests under the race detector.
+
+### Streaming Log Pretty-Printer (`cmd/raftlog`)
+
+`cmd/raftlog` reads `DPrintf` logs line by line from stdin or file arguments (use `-` for stdin), formats parsed entries into per-peer columns with timestamp deltas between emitted lines, and passes unrecognized lines (such as `go test` banners and `FAIL` output) through unchanged. It accepts Go `log` timestamps (`YYYY/MM/DD HH:MM:SS.ffffff` or `HH:MM:SS`), RFC3339, Go durations (`1.5s`, `421ms`), or bare numeric offsets (scaled by `-unit`, default `ms`), followed by an uppercase topic tag (or `[topic]`) and/or peer token (`S0`, `[S0]`, `peer=0`).
+
+Install or run directly with Go:
+
+```bash
+go run ./cmd/raftlog -peers 3 -header -ignore TIMR raft.log
+# or install to $GOBIN:
+go install github.com/zhixiangli/6.824-golabs-2017/cmd/raftlog@latest
+```
+
+Example:
+
+```bash
+printf '000010 VOTE S0 T1 start election\n000011 TIMR S1 tick\n000012 VOTE S1 T1 granted to S0\n000015 VOTE S2 T1 granted to S0\n000016 LEAD S0 T1 won election\n' \
+  | go run ./cmd/raftlog -peers 3 -header -col-width 18 -ignore TIMR
+```
 
 ```text
-?   	github.com/zhixiangli/6.824-golabs-2017	[no test files]
+TIME          DELTA S0                S1                S2
+    10.0ms     +0ms VOTE S0 T1 start election
+    12.0ms     +2ms                   VOTE S1 T1 granted to S0
+    15.0ms     +3ms                                     VOTE S2 T1 granted to S0
+    16.0ms     +1ms LEAD S0 T1 won election
 ```
 
-and the combined command exits with status `0`.
+Key flags:
+
+- `-peers` (default `3`): number of peer columns printed by `-header` (higher peer IDs still indent to their own column).
+- `-col-width` (default `24`): spaces per peer column (`0` disables indentation).
+- `-topics` / `-ignore`: comma-separated topic allowlist and denylist (case-insensitive).
+- `-color` (default `auto`): `auto` (ANSI on TTY unless `NO_COLOR` is set), `always`, or `never`.
+- `-unit` (default `ms`): unit for bare numeric timestamps (`ns`, `us`, `100us`, `ms`, `s`).
+- `-header` (default `false`): print the `TIME DELTA S0 S1 ...` header before the first parsed event.
 
 ### Roadmap (Not Yet Shipped)
 
 Planned follow-ups that are **not** implemented yet:
 
-- `cmd/raftlog`: standalone Go CLI to format per-peer Raft `DPrintf` logs into aligned columns with topic filtering and timestamp diffs.
 - `cmd/stresstest`: parallel Go test runner that executes `go test -race` across multiple workers and saves failing logs.
-- `docs/`: dedicated Raft invariant checklists, debugging guides, and paper notes.
 
 ## When NOT to Use
 
 - **You want lab solutions or MIT starter code.** Both are intentionally omitted to respect MIT's collaboration policy. Fetch official starter code from the `6.5840` lab pages.
 - **You need a production Raft library.** This repository is a study hub, not a consensus engine. Use a maintained library such as `etcd-io/raft` or `hashicorp/raft` in production systems.
-- **You expect runnable Go debugging CLIs today.** `cmd/raftlog` and `cmd/stresstest` are planned follow-ups and have not been shipped yet.
+- **You need a parallel stress-test runner today.** `cmd/raftlog` is included for formatting logs, while `cmd/stresstest` is a planned follow-up and has not been shipped yet.
 - **You want a substitute for the course handouts or papers.** Use this page alongside the official `6.5840` specs and the primary papers (especially Raft Figure 2 and Section 5.4.2).
 
 ## FAQ
