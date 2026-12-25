@@ -1,17 +1,19 @@
 # MIT 6.5840 / 6.824 Study Hub (`6.824-golabs-2017`)
 
 [![CI](https://github.com/zhixiangli/6.824-golabs-2017/actions/workflows/ci.yml/badge.svg)](https://github.com/zhixiangli/6.824-golabs-2017/actions/workflows/ci.yml)
-[![License: Apache-2.0 (post-pivot)](https://img.shields.io/badge/license-Apache--2.0%20%28post--pivot%29-blue.svg)](LICENSE)
+[![License: Apache-2.0 (original files)](https://img.shields.io/badge/license-Apache--2.0%20%28original%20files%29-blue.svg)](LICENSE)
 [![Go 1.24+](https://img.shields.io/badge/go-1.24%2B-00ADD8.svg)](go.mod)
-[![Solution-Free](https://img.shields.io/badge/policy-solution--free-brightgreen.svg)](#academic-integrity)
 
-`6.824-golabs-2017` is an Apache-2.0 Go distributed systems study hub that maps the classic MIT 6.824 Spring 2017 labs to the current MIT 6.5840 curriculum, indexes core course papers, provides original invariant and debugging guides, and ships a streaming `cmd/raftlog` CLI pretty-printer without hosting lab solutions.
+`6.824-golabs-2017` pairs the unmodified MIT 6.824 Spring 2017 starter labs on `master` with an Apache-2.0 Go distributed systems study hub (curriculum mapping to MIT 6.5840, core course papers, invariant and debugging guides, and a streaming `cmd/raftlog` CLI pretty-printer), plus the completed 4-lab reference implementations on the `solution` branch.
 
-## Academic Integrity
+## Branches
 
-> **Solution-free by design to respect MIT 6.5840 / 6.824 collaboration policy.**
+- [`master`](https://github.com/zhixiangli/6.824-golabs-2017/tree/master) — unmodified MIT 6.824 Spring 2017 starter labs (`Makefile` and `src/`) to practice on, alongside the study guides and `cmd/raftlog`.
+- [`solution`](https://github.com/zhixiangli/6.824-golabs-2017/tree/solution) — completed reference solutions for all 4 labs (MapReduce, Raft, KVRaft, ShardedKV).
 
-This repository originally began from the MIT 6.824 Spring 2017 starter files (the course has since been renumbered to **6.5840**). Starter code and lab solutions are not hosted here. Earlier git history prior to the pivot retains unmodified Spring 2017 starter courseware; see [NOTICE](NOTICE) for details.
+### Academic Integrity
+
+If you are currently taking **MIT 6.5840 / 6.824** (or an equivalent course), follow the official [collaboration policy](https://pdos.csail.mit.edu/6.824/general.html). Try implementing each lab on `master` first before checking `solution` for comparison.
 
 ## Official Course Links
 
@@ -34,7 +36,7 @@ Current **6.5840** uses a **5-lab layout** rather than Spring 2017's 4-lab layou
 
 ## Study Guides
 
-Original, solution-free guides (no lab code or MIT starter snippets):
+Original, solution-free guides (no lab code or MIT starter snippets inside `docs/`):
 
 - [Raft Invariants Checklist](docs/raft-invariants.md) — figure-by-figure checklist covering elections, Figure 2 replication rules, the Figure 8 commit rule, persistence, log compaction, and `applyCh` concurrency.
 - [Debugging Checklist](docs/debugging-checklist.md) — triage matrix from common test failures to root causes, plus tips for `-race` reports, deadlock stack dumps, and `cmd/raftlog`.
@@ -68,10 +70,20 @@ Official PDFs and course reading FAQs for the current offering are linked from t
 ```bash
 git clone https://github.com/zhixiangli/6.824-golabs-2017.git
 cd 6.824-golabs-2017
-go vet ./... && go test -race ./... && go build ./...
+go vet . ./cmd/... && go test -race . ./cmd/... && go build . ./cmd/...
 ```
 
-The root package ([doc.go](doc.go)) is a package-doc placeholder (`[no test files]`), and `cmd/raftlog` runs the CLI unit tests under the race detector.
+The root package ([doc.go](doc.go)) is a package-doc placeholder (`[no test files]`), and `cmd/raftlog` runs the CLI unit tests under the race detector. Scope Go module commands to `. ./cmd/...` because `src/` uses legacy GOPATH-style imports (such as `"labrpc"`).
+
+### Running the 2017 Starter Labs
+
+Modern Go defaults to module mode, so pass `GO111MODULE=off` with `GOPATH` set to the repository root when running the unmodified Spring 2017 labs on `master`:
+
+```bash
+GO111MODULE=off GOPATH="$PWD" go test -v labrpc
+# Run a specific lab package (for example Raft):
+GO111MODULE=off GOPATH="$PWD" go test -race raft
+```
 
 ### Streaming Log Pretty-Printer (`cmd/raftlog`)
 
@@ -117,16 +129,16 @@ Planned follow-ups that are **not** implemented yet:
 
 ## When NOT to Use
 
-- **You want lab solutions or MIT starter code.** Both are intentionally omitted to respect MIT's collaboration policy. Fetch official starter code from the `6.5840` lab pages.
+- **You want the current 5-lab MIT `6.5840` starter code.** `src/` here is the classic Spring 2017 `6.824` 4-lab skeleton; fetch the latest starter repository from the official `6.5840` lab pages if you are following the current offering.
 - **You need a production Raft library.** This repository is a study hub, not a consensus engine. Use a maintained library such as `etcd-io/raft` or `hashicorp/raft` in production systems.
 - **You need a parallel stress-test runner today.** `cmd/raftlog` is included for formatting logs, while `cmd/stresstest` is a planned follow-up and has not been shipped yet.
 - **You want a substitute for the course handouts or papers.** Use this page alongside the official `6.5840` specs and the primary papers (especially Raft Figure 2 and Section 5.4.2).
 
 ## FAQ
 
-### Why are no lab solutions posted here?
+### Where are the starter labs and solutions?
 
-MIT 6.5840 (and 6.824 before it) asks students not to publish lab solutions on public GitHub so future students can complete the assignments independently. This repository was pivoted to keep only solution-free study material on `master`.
+The unmodified MIT 6.824 Spring 2017 starter labs (`Makefile` and `src/`) live on `master` alongside the study guides and `cmd/raftlog` so you can practice directly. Completed reference solutions for all 4 labs live on the separate `solution` branch. If you are enrolled in a course using these labs, respect the [MIT 6.5840 / 6.824 collaboration policy](https://pdos.csail.mit.edu/6.824/general.html) and solve them on `master` first.
 
 ### How do MIT 6.824 lab numbers map to 6.5840?
 
@@ -165,9 +177,9 @@ When debugging deadlocks or livelocks, avoid holding a mutex while making RPC ca
 
 ## Contributing & Related Links
 
-- See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request (no lab solutions or MIT starter code).
+- See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request (keep `master` starter files untouched; no solution PRs).
 - More projects by the author: [github.com/zhixiangli](https://github.com/zhixiangli).
 
 ## License
 
-Post-pivot original files in this repository are licensed under the **Apache License 2.0** (`SPDX-License-Identifier: Apache-2.0`); see [LICENSE](LICENSE). Earlier git history prior to the pivot retains unmodified MIT 6.824 Spring 2017 starter courseware (including public-domain Project Gutenberg sample texts), which is not owned or relicensed by Zhixiang Li; see [NOTICE](NOTICE) for full scope details.
+Original study-hub files in this repository (such as `docs/`, `cmd/`, `go.mod`, `doc.go`, `README.md`, `CONTRIBUTING.md`, and `.github/`) are licensed under the **Apache License 2.0** (`SPDX-License-Identifier: Apache-2.0`); see [LICENSE](LICENSE). Unmodified MIT 6.824 Spring 2017 starter courseware (`Makefile` and `src/`, including public-domain Project Gutenberg sample texts) restored on `master` and retained in prior git history is not owned or relicensed by The 6.824-golabs-2017 Authors; see [NOTICE](NOTICE) for full scope details.

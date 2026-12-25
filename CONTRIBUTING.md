@@ -2,22 +2,22 @@
 
 Thank you for helping improve this study hub.
 
-## No Lab Solutions or MIT Starter Code
+## Starter Labs & Branch Rules
 
-To respect the [MIT 6.5840 / 6.824 collaboration policy](https://pdos.csail.mit.edu/6.824/general.html), this repository is **strictly solution-free**.
+`master` keeps the unmodified MIT 6.824 Spring 2017 starter files (`Makefile` and `src/`) so learners can practice against the original problems, while `solution` preserves the completed 4-lab reference solutions.
 
-- **Do not** open pull requests containing full or partial lab solutions, whether from Spring 2017 (`6.824`) or any other offering (`6.5840`).
-- **Do not** commit MIT starter files, test harnesses, `src/` lab directories, or submission scripts copied from the course repository.
-- **Do not** paste lab solution code into issues, discussions, or pull request descriptions.
+- **Do not** modify `Makefile` or `src/` on `master`, or commit lab solutions to `master`.
+- **Do not** open pull requests adding lab solutions (for either `6.824` or `6.5840`) or pasting solution code into `docs/`, issues, discussions, or pull request descriptions.
+- Keep `docs/` and `cmd/` free of lab solutions and follow the [MIT 6.5840 / 6.824 collaboration policy](https://pdos.csail.mit.edu/6.824/general.html).
 
-Pull requests that include lab solutions or starter courseware will be closed without merging.
+Pull requests that edit the starter files on `master` or submit lab solutions will be closed without merging.
 
 ## What Is Welcome
 
 - Original study notes and architecture summaries.
 - Raft, KVRaft, and ShardKV invariant checklists (citing paper sections, not solution code).
 - Debugging checklists and notes on common failure modes.
-- Standalone, solution-free Go debugging tools (such as log formatters or stress-test runners) with unit tests.
+- Standalone Go debugging tools (such as log formatters or stress-test runners) with unit tests.
 - Paper reading notes, curriculum mapping corrections, and broken-link fixes.
 
 ## Local Checks
@@ -26,12 +26,12 @@ Pull requests that include lab solutions or starter courseware will be closed wi
 2. Run formatting and checks before opening a pull request:
 
 ```bash
-gofmt -l .
-go vet ./...
-go test -race ./...
+gofmt -l doc.go cmd
+go vet . ./cmd/...
+go test -race . ./cmd/...
 ```
 
-Ensure `gofmt -l .` prints no filenames.
+Ensure `gofmt -l doc.go cmd` prints no filenames. Commands are scoped to `. ./cmd/...` because `src/` retains the unmodified legacy GOPATH-style starter code.
 
 ## Pull Request & Commit Conventions
 
